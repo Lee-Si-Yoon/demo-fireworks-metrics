@@ -18,12 +18,6 @@ A local demo that scrapes [Fireworks AI metrics](https://docs.fireworks.ai/deplo
    credentials: "YOUR_API_KEY"                             # replace YOUR_API_KEY
    ```
 
-2. **(Optional) Save your credentials locally** — copy `.env.example` to `.env` for reference (not used by Docker Compose directly):
-
-   ```sh
-   cp .env.example .env
-   ```
-
 ## Run
 
 ```sh

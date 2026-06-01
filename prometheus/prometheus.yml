@@ -1,0 +1,12 @@
+global:
+  scrape_interval: 60s
+
+scrape_configs:
+  - job_name: 'fireworks'
+    metrics_path: 'v1/accounts/ACCOUNT_ID/metrics'
+    authorization:
+      type: "Bearer"
+      credentials: "FIREWORKS_API_KEY"
+    static_configs:
+      - targets: ['api.fireworks.ai']
+    scheme: https
