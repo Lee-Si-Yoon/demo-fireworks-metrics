@@ -1,0 +1,396 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "title": "Request Rate",
+      "description": "Requests per second per deployment",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "targets": [
+        {
+          "expr": "request_counter_total:sum_by_deployment",
+          "legendFormat": "{{deployment_id}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": { "drawStyle": "line", "lineInterpolation": "smooth" }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "title": "Error Rate",
+      "description": "Errors per second per deployment by HTTP code",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "targets": [
+        {
+          "expr": "requests_error_total:sum_by_deployment",
+          "legendFormat": "{{deployment_id}} {{http_code}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": { "drawStyle": "line", "lineInterpolation": "smooth" }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "title": "Prompt Token Rate",
+      "description": "Prompt tokens processed per second",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "targets": [
+        {
+          "expr": "tokens_prompt_total:sum_by_deployment",
+          "legendFormat": "{{deployment_id}} total",
+          "refId": "A"
+        },
+        {
+          "expr": "tokens_cached_prompt_total:sum_by_deployment",
+          "legendFormat": "{{deployment_id}} cached",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "tokenps",
+          "custom": { "drawStyle": "line", "lineInterpolation": "smooth" }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "title": "Overall Latency (p50 / p95 / p99)",
+      "description": "End-to-end request latency distribution",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.5, sum(rate(latency_overall_ms_bucket:sum_by_deployment[5m])) by (le, deployment_id))",
+          "legendFormat": "{{deployment_id}} p50",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(latency_overall_ms_bucket:sum_by_deployment[5m])) by (le, deployment_id))",
+          "legendFormat": "{{deployment_id}} p95",
+          "refId": "B"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum(rate(latency_overall_ms_bucket:sum_by_deployment[5m])) by (le, deployment_id))",
+          "legendFormat": "{{deployment_id}} p99",
+          "refId": "C"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": { "drawStyle": "line", "lineInterpolation": "smooth" }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "title": "Time to First Token (p50 / p95 / p99)",
+      "description": "TTFT latency distribution",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.5, sum(rate(latency_to_first_token_ms_bucket:sum_by_deployment[5m])) by (le, deployment_id))",
+          "legendFormat": "{{deployment_id}} p50",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(latency_to_first_token_ms_bucket:sum_by_deployment[5m])) by (le, deployment_id))",
+          "legendFormat": "{{deployment_id}} p95",
+          "refId": "B"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum(rate(latency_to_first_token_ms_bucket:sum_by_deployment[5m])) by (le, deployment_id))",
+          "legendFormat": "{{deployment_id}} p99",
+          "refId": "C"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": { "drawStyle": "line", "lineInterpolation": "smooth" }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "title": "Generation Latency per Token (p50 / p95 / p99)",
+      "description": "Per-token generation time distribution",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.5, sum(rate(latency_generation_per_token_ms_bucket:sum_by_deployment[5m])) by (le, deployment_id))",
+          "legendFormat": "{{deployment_id}} p50",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(latency_generation_per_token_ms_bucket:sum_by_deployment[5m])) by (le, deployment_id))",
+          "legendFormat": "{{deployment_id}} p95",
+          "refId": "B"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum(rate(latency_generation_per_token_ms_bucket:sum_by_deployment[5m])) by (le, deployment_id))",
+          "legendFormat": "{{deployment_id}} p99",
+          "refId": "C"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": { "drawStyle": "line", "lineInterpolation": "smooth" }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "title": "Prefill Latency (p50 / p95 / p99)",
+      "description": "Prefill processing time distribution",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 24 },
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.5, sum(rate(latency_prefill_ms_bucket:sum_by_deployment[5m])) by (le, deployment_id))",
+          "legendFormat": "{{deployment_id}} p50",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(latency_prefill_ms_bucket:sum_by_deployment[5m])) by (le, deployment_id))",
+          "legendFormat": "{{deployment_id}} p95",
+          "refId": "B"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum(rate(latency_prefill_ms_bucket:sum_by_deployment[5m])) by (le, deployment_id))",
+          "legendFormat": "{{deployment_id}} p99",
+          "refId": "C"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": { "drawStyle": "line", "lineInterpolation": "smooth" }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "title": "Queue Latency (p50 / p95 / p99)",
+      "description": "Generation and prefill queue wait times",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 24 },
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(latency_generation_queue_ms_bucket:sum_by_deployment[5m])) by (le, deployment_id))",
+          "legendFormat": "{{deployment_id}} gen-queue p95",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(latency_prefill_queue_ms_bucket:sum_by_deployment[5m])) by (le, deployment_id))",
+          "legendFormat": "{{deployment_id}} prefill-queue p95",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": { "drawStyle": "line", "lineInterpolation": "smooth" }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "title": "KV Cache Utilization",
+      "description": "Fraction of KV cache blocks and slots in use",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 32 },
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "targets": [
+        {
+          "expr": "generator_kv_blocks_fraction:avg_by_deployment",
+          "legendFormat": "{{deployment_id}} blocks",
+          "refId": "A"
+        },
+        {
+          "expr": "generator_kv_slots_fraction:avg_by_deployment",
+          "legendFormat": "{{deployment_id}} slots",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "custom": { "drawStyle": "line", "lineInterpolation": "smooth" }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "title": "Concurrent Requests",
+      "description": "Average number of concurrent requests per deployment",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 32 },
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "targets": [
+        {
+          "expr": "requests_coordinator_concurrent_count:avg_by_deployment",
+          "legendFormat": "{{deployment_id}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "drawStyle": "line", "lineInterpolation": "smooth" }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "title": "Model Forward Time",
+      "description": "Average time spent in model forward pass",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 40 },
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "targets": [
+        {
+          "expr": "generator_model_forward_time:avg_by_deployment",
+          "legendFormat": "{{deployment_id}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "drawStyle": "line", "lineInterpolation": "smooth" }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "title": "Prompt Cache TTL",
+      "description": "Average prompt cache time-to-live",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 40 },
+      "type": "stat",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "targets": [
+        {
+          "expr": "prefiller_prompt_cache_ttl:avg_by_deployment",
+          "legendFormat": "{{deployment_id}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "title": "Tokens per Request — Prompt",
+      "description": "Distribution of prompt tokens per request (p50 / p95)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 48 },
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.5, sum(rate(tokens_prompt_per_request_bucket:sum_by_deployment[5m])) by (le, deployment_id))",
+          "legendFormat": "{{deployment_id}} p50",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(tokens_prompt_per_request_bucket:sum_by_deployment[5m])) by (le, deployment_id))",
+          "legendFormat": "{{deployment_id}} p95",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "drawStyle": "line", "lineInterpolation": "smooth" }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "title": "Tokens per Request — Generated",
+      "description": "Distribution of generated tokens per request (p50 / p95)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 48 },
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.5, sum(rate(tokens_generated_per_request_bucket:sum_by_deployment[5m])) by (le, deployment_id))",
+          "legendFormat": "{{deployment_id}} p50",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(tokens_generated_per_request_bucket:sum_by_deployment[5m])) by (le, deployment_id))",
+          "legendFormat": "{{deployment_id}} p95",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "drawStyle": "line", "lineInterpolation": "smooth" }
+        },
+        "overrides": []
+      }
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": ["fireworks"],
+  "templating": {
+    "list": [
+      {
+        "current": { "selected": false, "text": "Prometheus", "value": "Prometheus" },
+        "hide": 0,
+        "includeAll": false,
+        "label": "Datasource",
+        "multi": false,
+        "name": "DS_PROMETHEUS",
+        "options": [],
+        "query": "prometheus",
+        "queryValue": "",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "type": "datasource"
+      }
+    ]
+  },
+  "time": { "from": "now-1h", "to": "now" },
+  "timepicker": {},
+  "timezone": "",
+  "title": "Fireworks Metrics",
+  "uid": "fireworks-metrics",
+  "version": 1
+}
